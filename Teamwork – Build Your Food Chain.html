@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teamwork – Build Your Food Chain | Form 2 KSSM Science</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim { animation: fadeUp 0.25s ease-out; }
+    .grab-card { cursor: grab; user-select: none; }
+    .grab-card:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen">
+  <!-- App Root Container -->
+  <div id="app"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-root"></div>
+
+  <script>
+    // ========================================================================
+    // 1. ORGANISM & ROOM CONFIGURATION
+    // ========================================================================
+    const ORGANISMS = {
+      // Room 1: Grassland Food Chain
+      grass: { id: 'grass', name: 'Grass', role: 'Producer', emoji: '🌾', bg: 'from-emerald-100 to-green-200 border-emerald-400 text-emerald-900', desc: 'Makes food via photosynthesis' },
+      grasshopper: { id: 'grasshopper', name: 'Grasshopper', role: 'Primary Consumer', emoji: '🦗', bg: 'from-lime-100 to-emerald-200 border-lime-500 text-lime-900', desc: 'Herbivore that eats producers' },
+      frog: { id: 'frog', name: 'Frog', role: 'Secondary Consumer', emoji: '🐸', bg: 'from-teal-100 to-emerald-200 border-teal-500 text-teal-900', desc: 'Eats insects like grasshoppers' },
+      snake: { id: 'snake', name: 'Snake', role: 'Tertiary Consumer', emoji: '🐍', bg: 'from-indigo-100 to-purple-200 border-indigo-400 text-indigo-900', desc: 'Predator that hunts frogs' },
+      eagle: { id: 'eagle', name: 'Eagle', role: 'Apex Predator', emoji: '🦅', bg: 'from-amber-100 to-orange-200 border-amber-500 text-amber-900', desc: 'Top predator in the grassland' },
+
+      // Room 2: Pond Food Chain
+      phytoplankton: { id: 'phytoplankton', name: 'Phytoplankton', role: 'Producer', emoji: '🌿', bg: 'from-cyan-100 to-teal-200 border-cyan-500 text-cyan-900', desc: 'Microscopic aquatic producer' },
+      zooplankton: { id: 'zooplankton', name: 'Zooplankton', role: 'Primary Consumer', emoji: '🦐', bg: 'from-sky-100 to-blue-200 border-sky-400 text-sky-900', desc: 'Tiny aquatic animals eating phytoplankton' },
+      smallfish: { id: 'smallfish', name: 'Small Fish', role: 'Secondary Consumer', emoji: '🐟', bg: 'from-blue-100 to-indigo-200 border-blue-500 text-blue-900', desc: 'Feeds on zooplankton' },
+      shark: { id: 'shark', name: 'Shark', role: 'Apex Predator', emoji: '🦈', bg: 'from-slate-200 to-indigo-200 border-slate-500 text-slate-900', desc: 'Top aquatic predator' },
+
+      // Room 3: Grassland Food Web
+      cabbage: { id: 'cabbage', name: 'Cabbage', role: 'Producer', emoji: '🥬', bg: 'from-emerald-100 to-green-200 border-emerald-500 text-emerald-900', desc: 'Leafy producer at the base of the web' },
+      snail: { id: 'snail', name: 'Snail', role: 'Primary Consumer', emoji: '🐌', bg: 'from-violet-100 to-purple-200 border-violet-400 text-violet-900', desc: 'Herbivore feeding on cabbage' },
+      caterpillar: { id: 'caterpillar', name: 'Caterpillar', role: 'Primary Consumer', emoji: '🐛', bg: 'from-lime-100 to-yellow-200 border-lime-500 text-lime-900', desc: 'Insect larva eating cabbage' },
+      owl: { id: 'owl', name: 'Owl', role: 'Apex Predator', emoji: '🦉', bg: 'from-purple-100 to-indigo-200 border-purple-500 text-purple-900', desc: 'Nocturnal top predator' },
+    };
+
+    const ROOM_CONFIGS = {
+      room1: {
+        id: 'room1',
+        code: 'GRASS1',
+        title: 'Grassland Food Chain',
+        shortTitle: 'Room 1 – Grassland',
+        subtitle: 'Build a 5-organism food chain showing energy flow',
+        type: 'chain',
+        gradient: 'from-emerald-600 via-teal-600 to-cyan-600',
+        organisms: ['grass', 'grasshopper', 'frog', 'snake', 'eagle'],
+        boxes: [
+          { id: 'box1', label: 'Box 1', hint: 'Producer' },
+          { id: 'box2', label: 'Box 2', hint: 'Primary Consumer' },
+          { id: 'box3', label: 'Box 3', hint: 'Secondary Consumer' },
+          { id: 'box4', label: 'Box 4', hint: 'Tertiary Consumer' },
+          { id: 'box5', label: 'Box 5', hint: 'Apex Predator' },
+        ],
+        answers: { box1: 'grass', box2: 'grasshopper', box3: 'frog', box4: 'snake', box5: 'eagle' },
+        explanations: {
+          box1: 'Grass is the producer that captures sunlight to make food via photosynthesis.',
+          box2: 'Grasshopper is the primary consumer (herbivore) that eats grass.',
+          box3: 'Frog is the secondary consumer that eats grasshoppers.',
+          box4: 'Snake is the tertiary consumer that hunts frogs.',
+          box5: 'Eagle is the apex predator at the top of this grassland food chain.',
+        },
+      },
+      room2: {
+        id: 'room2',
+        code: 'POND2',
+        title: 'Pond Food Chain',
+        shortTitle: 'Room 2 – Pond',
+        subtitle: 'Build a 4-organism aquatic food chain',
+        type: 'chain',
+        gradient: 'from-sky-600 via-blue-600 to-indigo-600',
+        organisms: ['phytoplankton', 'zooplankton', 'smallfish', 'shark'],
+        boxes: [
+          { id: 'box1', label: 'Box 1', hint: 'Producer' },
+          { id: 'box2', label: 'Box 2', hint: 'Primary Consumer' },
+          { id: 'box3', label: 'Box 3', hint: 'Secondary Consumer' },
+          { id: 'box4', label: 'Box 4', hint: 'Apex Predator' },
+        ],
+        answers: { box1: 'phytoplankton', box2: 'zooplankton', box3: 'smallfish', box4: 'shark' },
+        explanations: {
+          box1: 'Phytoplankton are microscopic producers that perform photosynthesis in water.',
+          box2: 'Zooplankton are primary consumers that feed on phytoplankton.',
+          box3: 'Small Fish are secondary consumers that eat zooplankton.',
+          box4: 'Shark is the apex predator at the top of this aquatic food chain.',
+        },
+      },
+      room3: {
+        id: 'room3',
+        code: 'WEB3',
+        title: 'Grassland Food Web',
+        shortTitle: 'Room 3 – Food Web',
+        subtitle: 'Connect 7 organisms in a multi-path food web',
+        type: 'web',
+        gradient: 'from-purple-600 via-indigo-600 to-blue-600',
+        organisms: ['cabbage', 'snail', 'caterpillar', 'grasshopper', 'frog', 'snake', 'owl'],
+        boxes: [
+          { id: 'box1', label: 'Producer', hint: 'Base Food', x: 10, y: 50 },
+          { id: 'box2', label: 'Herbivore A', hint: 'Eats Cabbage', x: 36, y: 18 },
+          { id: 'box3', label: 'Herbivore B', hint: 'Eats Cabbage', x: 36, y: 50 },
+          { id: 'box4', label: 'Herbivore C', hint: 'Eats Cabbage', x: 36, y: 82 },
+          { id: 'box5', label: 'Predator A', hint: 'Eats all 3 Herbivores', x: 64, y: 34 },
+          { id: 'box6', label: 'Predator B', hint: 'Eats Grasshopper', x: 64, y: 78 },
+          { id: 'box7', label: 'Apex Predator', hint: 'Eats Frog & Snake', x: 89, y: 50 },
+        ],
+        edges: [
+          { from: 'box1', to: 'box2' },
+          { from: 'box1', to: 'box3' },
+          { from: 'box1', to: 'box4' },
+          { from: 'box2', to: 'box5' },
+          { from: 'box3', to: 'box5' },
+          { from: 'box4', to: 'box5' },
+          { from: 'box4', to: 'box6' },
+          { from: 'box5', to: 'box7' },
+          { from: 'box6', to: 'box7' },
+        ],
+        answers: {
+          box1: 'cabbage',
+          box2: 'snail',
+          box3: 'caterpillar',
+          box4: 'grasshopper',
+          box5: 'frog',
+          box6: 'snake',
+          box7: 'owl',
+        },
+        explanations: {
+          box1: 'Cabbage is the producer supplying energy to the Snail, Caterpillar, and Grasshopper.',
+          box2: 'Snail is a primary consumer eating Cabbage and eaten by the Frog.',
+          box3: 'Caterpillar is a primary consumer eating Cabbage and eaten by the Frog.',
+          box4: 'Grasshopper eats Cabbage and is hunted by BOTH the Frog and the Snake!',
+          box5: 'Frog is a secondary consumer that eats Snail, Caterpillar, and Grasshopper.',
+          box6: 'Snake hunts the Grasshopper and is preyed upon by the Owl.',
+          box7: 'Owl is the apex predator consuming both the Frog and the Snake.',
+        },
+      },
+    };
+
+    const CODE_TO_ROOM_ID = { GRASS1: 'room1', POND2: 'room2', WEB3: 'room3' };
+
+    // ========================================================================
+    // 2. LOCAL REAL-TIME SYNC ENGINE (BROADCASTCHANNEL + IN-MEMORY)
+    // ========================================================================
+    const channel = typeof BroadcastChannel !== 'undefined'
+      ? new BroadcastChannel('foodchain_html_sync')
+      : null;
+
+    const uid = 'stu_' + Math.random().toString(36).slice(2, 10);
+
+    // Application State
+    const state = {
+      view: 'landing', // 'landing' | 'student' | 'teacher' | 'teacher-room'
+      studentName: '',
+      roomCodeInput: '',
+      joinError: '',
+      activeRoomId: null,
+      showPinPrompt: false,
+      teacherPin: '',
+      teacherPinError: '',
+      selectedOrgId: null,
+      selectedFromBox: null,
+      teacherDrafts: { room1: '', room2: '', room3: '' },
+      rooms: {},
+      students: { room1: [], room2: [], room3: [] },
+      logs: { room1: [], room2: [], room3: [] },
+    };
+
+    function createInitialRoom(rId) {
+      const cfg = ROOM_CONFIGS[rId];
+      return {
+        id: rId,
+        name: cfg.title,
+        code: cfg.code,
+        locked: false,
+        submitted: false,
+        score: 0,
+        total: cfg.boxes.length,
+        feedback: [],
+        placements: {},
+        teacherMessage: '',
+        lastUpdated: Date.now(),
+      };
+    }
+
+    function initData() {
+      ['room1', 'room2', 'room3'].forEach((rId) => {
+        state.rooms[rId] = createInitialRoom(rId);
+      });
+    }
+
+    function broadcastSync(type, roomId, payload) {
+      if (channel) {
+        channel.postMessage({ type, roomId, payload, sender: uid, ts: Date.now() });
+      }
+    }
+
+    if (channel) {
+      channel.onmessage = (event) => {
+        const msg = event.data;
+        if (!msg || msg.sender === uid) return;
+        if (msg.type === 'room_update') {
+          state.rooms[msg.roomId] = msg.payload;
+        } else if (msg.type === 'students_update') {
+          state.students[msg.roomId] = msg.payload;
+        } else if (msg.type === 'log_add') {
+          state.logs[msg.roomId] = [msg.payload, ...(state.logs[msg.roomId] || [])].slice(0, 25);
+        }
+        render();
+      };
+    }
+
+    // Toast Helper (never uses alert/confirm)
+    let toastTimer = null;
+    function showToast(message, type = 'info') {
+      const root = document.getElementById('toast-root');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-500 text-slate-950',
+        info: 'bg-indigo-600 text-white',
+      };
+      root.innerHTML = `
+        <div class="fixed bottom-5 left-1/2 z-50 toast-anim px-5 py-3 rounded-2xl shadow-2xl font-bold text-sm ${colors[type] || colors.info} max-w-[92vw] text-center">
+          ${escapeHtml(message)}
+        </div>
+      `;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { root.innerHTML = ''; }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ========================================================================
+    // 3. STATE MUTATION ACTIONS
+    // ========================================================================
+    function addLog(roomId, actorName, message) {
+      const log = {
+        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        studentName: actorName,
+        message,
+        timestamp: Date.now(),
+      };
+      state.logs[roomId] = [log, ...(state.logs[roomId] || [])].slice(0, 25);
+      broadcastSync('log_add', roomId, log);
+    }
+
+    function updateStudentPresence(roomId, online, actionText = '') {
+      if (!state.studentName.trim()) return;
+      const list = [...(state.students[roomId] || [])];
+      const idx = list.findIndex((s) => s.id === uid);
+      const entry = {
+        id: uid,
+        name: state.studentName.trim(),
+        online,
+        lastSeen: Date.now(),
+        currentAction: actionText,
+      };
+      if (idx >= 0) list[idx] = { ...list[idx], ...entry };
+      else list.push(entry);
+      state.students[roomId] = list;
+      broadcastSync('students_update', roomId, list);
+    }
+
+    function updateRoom(roomId, patch) {
+      state.rooms[roomId] = { ...state.rooms[roomId], ...patch, lastUpdated: Date.now() };
+      broadcastSync('room_update', roomId, state.rooms[roomId]);
+    }
+
+    function placeOrganism(roomId, targetBoxId, orgId, fromBoxId = null) {
+      const room = state.rooms[roomId];
+      const cfg = ROOM_CONFIGS[roomId];
+      const isTeacher = state.view === 'teacher-room';
+      if (!isTeacher && room.locked) {
+        showToast('This room is locked by the teacher!', 'error');
+        return;
+      }
+
+      const placements = { ...(room.placements || {}) };
+      const existingInTarget = placements[targetBoxId];
+
+      Object.keys(placements).forEach((bId) => {
+        if (placements[bId] === orgId && bId !== targetBoxId) {
+          delete placements[bId];
+        }
+      });
+
+      if (fromBoxId && existingInTarget && existingInTarget !== orgId) {
+        placements[fromBoxId] = existingInTarget;
+      }
+
+      placements[targetBoxId] = orgId;
+      updateRoom(roomId, { placements, submitted: false });
+
+      const actor = isTeacher ? 'Teacher' : state.studentName.trim() || 'Student';
+      const orgLabel = ORGANISMS[orgId]?.name || orgId;
+      const boxLabel = cfg.boxes.find((b) => b.id === targetBoxId)?.label || targetBoxId;
+      const msg =
+        fromBoxId && existingInTarget && existingInTarget !== orgId
+          ? `swapped ${orgLabel} with ${ORGANISMS[existingInTarget]?.name} in ${boxLabel}.`
+          : `placed ${orgLabel} in ${boxLabel}.`;
+
+      addLog(roomId, actor, msg);
+      if (!isTeacher) updateStudentPresence(roomId, true, '');
+      state.selectedOrgId = null;
+      state.selectedFromBox = null;
+      render();
+    }
+
+    function removeFromBox(roomId, boxId) {
+      const room = state.rooms[roomId];
+      const cfg = ROOM_CONFIGS[roomId];
+      const isTeacher = state.view === 'teacher-room';
+      if (!isTeacher && room.locked) {
+        showToast('This room is locked by the teacher!', 'error');
+        return;
+      }
+      const orgId = room.placements?.[boxId];
+      if (!orgId) return;
+
+      const placements = { ...(room.placements || {}) };
+      delete placements[boxId];
+      updateRoom(roomId, { placements, submitted: false });
+
+      const actor = isTeacher ? 'Teacher' : state.studentName.trim() || 'Student';
+      addLog(roomId, actor, `removed ${ORGANISMS[orgId]?.name} from ${cfg.boxes.find((b) => b.id === boxId)?.label}.`);
+      render();
+    }
+
+    function submitAnswer(roomId) {
+      const room = state.rooms[roomId];
+      const cfg = ROOM_CONFIGS[roomId];
+      if (state.view === 'student' && room.locked) {
+        showToast('Room is locked by the teacher!', 'error');
+        return;
+      }
+
+      const placements = room.placements || {};
+      let score = 0;
+      const feedback = cfg.boxes.map((box) => {
+        const placed = placements[box.id];
+        const expected = cfg.answers[box.id];
+        if (placed === expected) {
+          score += 1;
+          return { boxId: box.id, label: box.label, correct: true, message: `Correct! ${ORGANISMS[expected].name} belongs here.` };
+        }
+        const placedName = placed ? ORGANISMS[placed]?.name : 'Empty';
+        return { boxId: box.id, label: box.label, correct: false, message: `${box.label}: Placed "${placedName}". Hint: ${cfg.explanations[box.id]}` };
+      });
+
+      updateRoom(roomId, { submitted: true, score, total: cfg.boxes.length, feedback });
+      const actor = state.view === 'teacher-room' ? 'Teacher' : state.studentName.trim() || 'Group';
+      addLog(roomId, actor, `submitted the answer! Score: ${score}/${cfg.boxes.length}.`);
+      showToast(
+        score === cfg.boxes.length ? `🎉 Perfect Score! ${score}/${cfg.boxes.length}!` : `Answer submitted! Score: ${score}/${cfg.boxes.length}.`,
+        score === cfg.boxes.length ? 'success' : 'info'
+      );
+      render();
+    }
+
+    function resetRoom(roomId) {
+      const cfg = ROOM_CONFIGS[roomId];
+      updateRoom(roomId, { placements: {}, submitted: false, score: 0, total: cfg.boxes.length, feedback: [] });
+      const actor = state.view === 'student' ? state.studentName.trim() || 'Student' : 'Teacher';
+      addLog(roomId, actor, 'reset the board.');
+      showToast(`${cfg.shortTitle} has been reset.`, 'info');
+      render();
+    }
+
+    function toggleLock(roomId, nextLocked) {
+      updateRoom(roomId, { locked: nextLocked });
+      addLog(roomId, 'Teacher', nextLocked ? 'locked the room.' : 'unlocked the room.');
+      showToast(`${ROOM_CONFIGS[roomId].shortTitle} ${nextLocked ? 'locked' : 'unlocked'}.`, nextLocked ? 'warning' : 'success');
+      render();
+    }
+
+    function sendTeacherFeedback(roomId) {
+      const msg = (state.teacherDrafts[roomId] || '').trim();
+      if (!msg) return;
+      updateRoom(roomId, { teacherMessage: msg });
+      addLog(roomId, 'Teacher', `sent feedback: "${msg}"`);
+      state.teacherDrafts[roomId] = '';
+      showToast(`Feedback sent to ${ROOM_CONFIGS[roomId].shortTitle}!`, 'success');
+      render();
+    }
+
+    // ========================================================================
+    // 4. EVENT HANDLERS (GLOBAL FOR INLINE ATTRIBUTES)
+    // ========================================================================
+    window.appActions = {
+      setQuickCode(code) {
+        state.roomCodeInput = code;
+        render();
+      },
+      joinStudent(e) {
+        e.preventDefault();
+        const nameInput = document.getElementById('student-name-input');
+        const codeInput = document.getElementById('room-code-input');
+        state.studentName = nameInput ? nameInput.value.trim() : state.studentName.trim();
+        state.roomCodeInput = codeInput ? codeInput.value.trim().toUpperCase() : state.roomCodeInput.trim().toUpperCase();
+        state.joinError = '';
+
+        if (!state.studentName) {
+          state.joinError = 'Please enter your name.';
+          render();
+          return;
+        }
+        const roomId = CODE_TO_ROOM_ID[state.roomCodeInput];
+        if (!roomId) {
+          state.joinError = 'Invalid room code. Try GRASS1, POND2, or WEB3.';
+          render();
+          return;
+        }
+
+        state.activeRoomId = roomId;
+        state.view = 'student';
+        state.selectedOrgId = null;
+        state.selectedFromBox = null;
+        updateStudentPresence(roomId, true, '');
+        addLog(roomId, state.studentName, 'joined the room.');
+        render();
+      },
+      enterTeacher() {
+        if (state.showPinPrompt) {
+          const pinEl = document.getElementById('teacher-pin-input');
+          state.teacherPin = pinEl ? pinEl.value : '';
+          if (state.teacherPin !== '1234') {
+            state.teacherPinError = 'Incorrect PIN (Hint: 1234)';
+            render();
+            return;
+          }
+        }
+        state.showPinPrompt = false;
+        state.teacherPinError = '';
+        state.view = 'teacher';
+        render();
+      },
+      togglePinPrompt(show) {
+        state.showPinPrompt = show;
+        state.teacherPinError = '';
+        render();
+      },
+      leaveToLanding() {
+        if (state.view === 'student' && state.activeRoomId) {
+          updateStudentPresence(state.activeRoomId, false, '');
+          addLog(state.activeRoomId, state.studentName || 'Student', 'left the room.');
+        }
+        state.view = 'landing';
+        state.activeRoomId = null;
+        state.selectedOrgId = null;
+        state.selectedFromBox = null;
+        render();
+      },
+      viewRoomAsTeacher(roomId) {
+        state.activeRoomId = roomId;
+        state.view = 'teacher-room';
+        state.selectedOrgId = null;
+        state.selectedFromBox = null;
+        render();
+      },
+      backToDashboard() {
+        state.view = 'teacher';
+        state.activeRoomId = null;
+        render();
+      },
+      toggleLock,
+      lockAll(nextLocked) {
+        ['room1', 'room2', 'room3'].forEach((r) => toggleLock(r, nextLocked));
+      },
+      resetRoom,
+      resetAll() {
+        ['room1', 'room2', 'room3'].forEach((r) => resetRoom(r));
+      },
+      submitAnswer,
+      removeFromBox,
+      onDraftChange(roomId, val) {
+        state.teacherDrafts[roomId] = val;
+      },
+      sendTeacherFeedback,
+      selectTrayOrg(orgId) {
+        if (state.selectedOrgId === orgId && !state.selectedFromBox) {
+          state.selectedOrgId = null;
+        } else {
+          state.selectedOrgId = orgId;
+          state.selectedFromBox = null;
+          if (state.view === 'student' && state.activeRoomId) {
+            updateStudentPresence(state.activeRoomId, true, `${state.studentName} selected ${ORGANISMS[orgId].name}...`);
+          }
+        }
+        render();
+      },
+      clickBox(roomId, boxId, currentOrgId) {
+        if (state.selectedOrgId) {
+          if (state.selectedFromBox === boxId) {
+            state.selectedOrgId = null;
+            state.selectedFromBox = null;
+            render();
+          } else {
+            placeOrganism(roomId, boxId, state.selectedOrgId, state.selectedFromBox);
+          }
+        } else if (currentOrgId) {
+          state.selectedOrgId = currentOrgId;
+          state.selectedFromBox = boxId;
+          render();
+        }
+      },
+      dragStart(e, orgId, fromBoxId) {
+        e.dataTransfer.setData('text/plain', JSON.stringify({ orgId, fromBoxId }));
+        state.selectedOrgId = orgId;
+        state.selectedFromBox = fromBoxId;
+        if (state.view === 'student' && state.activeRoomId) {
+          updateStudentPresence(state.activeRoomId, true, `${state.studentName} is moving ${ORGANISMS[orgId].name}...`);
+        }
+      },
+      dragOver(e) {
+        e.preventDefault();
+      },
+      dropOnBox(e, roomId, boxId) {
+        e.preventDefault();
+        try {
+          const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+          if (data && data.orgId) {
+            placeOrganism(roomId, boxId, data.orgId, data.fromBoxId);
+          }
+        } catch (err) {
+          console.error('Drop error:', err);
+        }
+      },
+    };
+
+    // ========================================================================
+    // 5. HTML RENDERERS
+    // ========================================================================
+    function renderOrganismCard(orgId, options = {}) {
+      const org = ORGANISMS[orgId];
+      if (!org) return '';
+      const {
+        size = 'md',
+        draggable = false,
+        selected = false,
+        fromBox = null,
+        onClickJs = '',
+      } = options;
+
+      const sizeClass =
+        size === 'sm'
+          ? 'p-1.5 text-xs rounded-lg gap-0.5'
+          : 'p-2.5 sm:p-3 text-sm rounded-xl gap-1 min-w-[100px] sm:min-w-[116px]';
+
+      const emojiClass = size === 'sm' ? 'text-xl leading-none' : 'text-3xl sm:text-4xl leading-none';
+
+      return `
+        <div
+          ${draggable ? `draggable="true" ondragstart="window.appActions.dragStart(event, '${orgId}', ${fromBox ? `'${fromBox}'` : 'null'})"` : ''}
+          ${onClickJs ? `onclick="${onClickJs}"` : ''}
+          title="${escapeHtml(org.desc)}"
+          class="bg-gradient-to-br ${org.bg} border-2 shadow-sm select-none flex flex-col items-center justify-center text-center transition-all duration-200 grab-card hover:-translate-y-0.5 hover:shadow-md ${selected ? 'ring-4 ring-purple-500 ring-offset-2 scale-105 shadow-lg' : ''} ${sizeClass}"
+        >
+          <span class="${emojiClass}">${org.emoji}</span>
+          <span class="font-bold tracking-tight leading-tight">${org.name}</span>
+          ${size === 'md' ? `<span class="text-[10px] font-semibold uppercase tracking-wider opacity-75 hidden sm:inline">${org.role}</span>` : ''}
+        </div>
+      `;
+    }
+
+    function renderLanding() {
+      return `
+        <div class="min-h-screen bg-gradient-to-br from-emerald-50 via-sky-50 to-purple-100 flex flex-col">
+          <header class="bg-white/80 backdrop-blur-md border-b border-emerald-100 sticky top-0 z-30">
+            <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-xl shadow-md">🌿</div>
+                <div>
+                  <h1 class="font-extrabold text-base sm:text-lg bg-gradient-to-r from-emerald-700 via-teal-700 to-purple-700 bg-clip-text text-transparent">
+                    Teamwork – Build Your Food Chain
+                  </h1>
+                  <p class="text-xs text-slate-500 font-medium">Form 2 KSSM Science • Chapter 2.1: Energy Flow in Ecosystem</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live Multi-Tab Sync
+              </div>
+            </div>
+          </header>
+
+          <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 sm:py-12 flex flex-col justify-center">
+            <div class="text-center mb-8 sm:mb-10">
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-100 text-purple-800 text-xs font-bold mb-4 border border-purple-200">
+                ✨ Interactive Digital Science Classroom
+              </div>
+              <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-3">
+                Collaborate & Build Your
+                <span class="bg-gradient-to-r from-emerald-600 via-sky-600 to-purple-600 bg-clip-text text-transparent">Food Chain & Web</span>
+              </h2>
+              <p class="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">
+                Open multiple tabs to test real-time multiplayer! Students collaborate on shared boards while the teacher monitors all three rooms live.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+              <!-- Student Card -->
+              <div class="bg-white rounded-3xl shadow-xl border-2 border-emerald-200 p-6 sm:p-8">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white text-2xl flex items-center justify-center mb-4 shadow-md">👥</div>
+                <h3 class="text-2xl font-extrabold text-slate-900 mb-1">Student Mode</h3>
+                <p class="text-sm text-slate-500 mb-5">Enter your name and the room code given by your teacher.</p>
+
+                <form onsubmit="window.appActions.joinStudent(event)" class="space-y-4">
+                  <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Your Name</label>
+                    <input id="student-name-input" type="text" value="${escapeHtml(state.studentName)}" placeholder="e.g., Aina, Adam, Mei Ling"
+                      class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-emerald-500 outline-none font-semibold text-slate-800" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Room Code</label>
+                    <input id="room-code-input" type="text" value="${escapeHtml(state.roomCodeInput)}" placeholder="GRASS1, POND2, or WEB3"
+                      class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-emerald-500 outline-none font-bold uppercase tracking-widest text-slate-800" />
+                  </div>
+                  <div>
+                    <p class="text-[11px] font-semibold text-slate-500 mb-2">Quick select room code:</p>
+                    <div class="flex flex-wrap gap-2">
+                      <button type="button" onclick="window.appActions.setQuickCode('GRASS1')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100">🌾 GRASS1</button>
+                      <button type="button" onclick="window.appActions.setQuickCode('POND2')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100">🐟 POND2</button>
+                      <button type="button" onclick="window.appActions.setQuickCode('WEB3')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100">🦉 WEB3</button>
+                    </div>
+                  </div>
+                  ${state.joinError ? `<div class="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">⚠️ ${escapeHtml(state.joinError)}</div>` : ''}
+                  <button type="submit" class="w-full py-3.5 rounded-xl font-extrabold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-lg transition text-base">
+                    Join Activity →
+                  </button>
+                </form>
+              </div>
+
+              <!-- Teacher Card -->
+              <div class="bg-white rounded-3xl shadow-xl border-2 border-purple-200 p-6 sm:p-8 flex flex-col justify-between">
+                <div>
+                  <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-600 text-white text-2xl flex items-center justify-center mb-4 shadow-md">🛡️</div>
+                  <h3 class="text-2xl font-extrabold text-slate-900 mb-1">Teacher Mode</h3>
+                  <p class="text-sm text-slate-500 mb-5">Monitor all three rooms simultaneously, observe student movements live, send feedback, and lock rooms.</p>
+                  <div class="space-y-2.5 mb-6">
+                    <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                      <span class="font-semibold text-slate-700">Room 1 – Grassland Food Chain</span>
+                      <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-white border border-slate-300">GRASS1</span>
+                    </div>
+                    <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                      <span class="font-semibold text-slate-700">Room 2 – Pond Food Chain</span>
+                      <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-white border border-slate-300">POND2</span>
+                    </div>
+                    <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                      <span class="font-semibold text-slate-700">Room 3 – Grassland Food Web</span>
+                      <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-white border border-slate-300">WEB3</span>
+                    </div>
+                  </div>
+                </div>
+                ${state.showPinPrompt ? `
+                  <div class="space-y-3">
+                    <input id="teacher-pin-input" type="password" placeholder="Enter Teacher PIN (1234)" class="w-full px-4 py-2.5 rounded-xl border-2 border-purple-200 focus:border-purple-500 outline-none font-bold" />
+                    ${state.teacherPinError ? `<p class="text-xs font-semibold text-rose-600">${escapeHtml(state.teacherPinError)}</p>` : ''}
+                    <div class="flex gap-2">
+                      <button onclick="window.appActions.enterTeacher()" class="flex-1 py-3 rounded-xl font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600">Unlock Dashboard</button>
+                      <button onclick="window.appActions.togglePinPrompt(false)" class="px-4 py-3 rounded-xl font-bold text-slate-600 bg-slate-100">Cancel</button>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="space-y-2">
+                    <button onclick="window.appActions.enterTeacher()" class="w-full py-3.5 rounded-xl font-extrabold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 shadow-lg transition text-base">
+                      Enter Teacher Dashboard 👁️
+                    </button>
+                    <button onclick="window.appActions.togglePinPrompt(true)" class="w-full py-2 text-xs font-semibold text-purple-700 hover:underline">
+                      Use PIN Login (PIN: 1234)
+                    </button>
+                  </div>
+                `}
+              </div>
+            </div>
+          </main>
+        </div>
+      `;
+    }
+
+    function renderTeacherDashboard() {
+      const allLocked = ['room1', 'room2', 'room3'].every((r) => state.rooms[r].locked);
+      const totalOnline = ['room1', 'room2', 'room3'].reduce((acc, r) => acc + (state.students[r] || []).filter((s) => s.online).length, 0);
+      const completedCount = ['room1', 'room2', 'room3'].filter((r) => state.rooms[r].submitted).length;
+
+      const panels = ['room1', 'room2', 'room3'].map((rId) => {
+        const cfg = ROOM_CONFIGS[rId];
+        const room = state.rooms[rId];
+        const students = state.students[rId] || [];
+        const onlineStudents = students.filter((s) => s.online);
+        const logs = state.logs[rId] || [];
+        const placements = room.placements || {};
+        const filledCount = Object.keys(placements).length;
+        const pct = Math.round((filledCount / cfg.boxes.length) * 100);
+
+        const previewHtml = cfg.type === 'web'
+          ? `
+            <div class="relative w-full h-[175px] bg-white rounded-xl border border-slate-200 overflow-hidden">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
+                <defs><marker id="marr-${rId}" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><polygon points="0 0, 5 2.5, 0 5" fill="#059669" /></marker></defs>
+                ${cfg.edges.map((e) => {
+                  const f = cfg.boxes.find((b) => b.id === e.from);
+                  const t = cfg.boxes.find((b) => b.id === e.to);
+                  return `<line x1="${f.x + 5}" y1="${f.y}" x2="${t.x - 5}" y2="${t.y}" stroke="#10b981" stroke-width="0.9" marker-end="url(#marr-${rId})" opacity="0.75" />`;
+                }).join('')}
+              </svg>
+              ${cfg.boxes.map((box) => {
+                const orgId = placements[box.id];
+                const ok = room.submitted && orgId === cfg.answers[box.id];
+                const bad = room.submitted && orgId !== cfg.answers[box.id];
+                return `
+                  <div style="left:${box.x}%;top:${box.y}%;transform:translate(-50%,-50%);"
+                    class="absolute w-[48px] h-[36px] rounded-lg border text-center text-[8px] font-bold flex flex-col items-center justify-center shadow-sm ${ok ? 'bg-emerald-100 border-emerald-500 text-emerald-900' : bad ? 'bg-rose-100 border-rose-500 text-rose-900' : orgId ? 'bg-white border-purple-400' : 'bg-slate-50 border-dashed border-slate-300 text-slate-400'}">
+                    ${orgId ? `<span class="text-xs leading-none">${ORGANISMS[orgId].emoji}</span><span class="truncate max-w-[44px]">${ORGANISMS[orgId].name}</span>` : `<span class="text-[7px]">${box.label}</span>`}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `
+          : `
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${cfg.boxes.map((box, idx) => {
+                const orgId = placements[box.id];
+                const ok = room.submitted && orgId === cfg.answers[box.id];
+                const bad = room.submitted && orgId !== cfg.answers[box.id];
+                return `
+                  <div class="min-w-[54px] px-2 py-1.5 rounded-lg border text-center text-[10px] font-bold ${ok ? 'bg-emerald-100 border-emerald-500 text-emerald-900' : bad ? 'bg-rose-100 border-rose-500 text-rose-900' : orgId ? 'bg-white border-indigo-300 shadow-sm' : 'bg-slate-100 border-dashed border-slate-300 text-slate-400'}">
+                    ${orgId ? `<div class="flex flex-col items-center"><span class="text-base leading-none">${ORGANISMS[orgId].emoji}</span><span class="truncate max-w-[60px]">${ORGANISMS[orgId].name}</span></div>` : box.label}
+                  </div>
+                  ${idx < cfg.boxes.length - 1 ? '<span class="text-slate-400 text-xs font-bold">→</span>' : ''}
+                `;
+              }).join('')}
+            </div>
+          `;
+
+        return `
+          <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden flex flex-col">
+            <div class="bg-gradient-to-r ${cfg.gradient} p-4 text-white">
+              <div class="flex items-start justify-between">
+                <div>
+                  <h2 class="font-extrabold text-base">${cfg.shortTitle}</h2>
+                  <p class="text-xs opacity-90">${cfg.title}</p>
+                </div>
+                <span class="font-mono text-xs font-bold bg-black/25 px-2.5 py-1 rounded-lg">${cfg.code}</span>
+              </div>
+              <div class="mt-3 flex items-center justify-between text-xs font-bold">
+                <span class="bg-white/20 px-2.5 py-1 rounded-full">👥 ${onlineStudents.length} Online</span>
+                ${room.locked ? '<span class="bg-rose-500 px-2.5 py-1 rounded-full">🔒 Locked</span>' : room.submitted ? `<span class="bg-emerald-400 text-emerald-950 px-2.5 py-1 rounded-full">✅ ${room.score}/${room.total}</span>` : '<span class="bg-amber-300 text-amber-950 px-2.5 py-1 rounded-full">In Progress</span>'}
+              </div>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col gap-4">
+              <div>
+                <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                  <span>Board Completion</span>
+                  <span>${filledCount}/${cfg.boxes.length} (${pct}%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r ${cfg.gradient} transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+              </div>
+
+              <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Live Shared Board Preview</p>
+                ${previewHtml}
+              </div>
+
+              <div class="bg-purple-50/70 rounded-xl p-2.5 border border-purple-100">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-purple-700 mb-1.5">Send Live Feedback</p>
+                <div class="flex gap-1.5">
+                  <input type="text" value="${escapeHtml(state.teacherDrafts[rId])}" oninput="window.appActions.onDraftChange('${rId}', this.value)"
+                    placeholder="e.g., Check the producer!" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-purple-200 bg-white text-xs outline-none" />
+                  <button onclick="window.appActions.sendTeacherFeedback('${rId}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white">Send</button>
+                </div>
+              </div>
+
+              <div class="bg-indigo-50/70 rounded-xl p-2.5 border border-indigo-100 mt-auto">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 mb-1">Latest Live Activity</p>
+                ${logs.length > 0 ? `<p class="text-xs text-slate-700 font-medium"><strong class="text-indigo-900">${escapeHtml(logs[0].studentName)}</strong> ${escapeHtml(logs[0].message)}</p>` : '<p class="text-xs text-slate-400 italic">Waiting for movements...</p>'}
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="window.appActions.viewRoomAsTeacher('${rId}')" class="py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700">👁️ View</button>
+                <button onclick="window.appActions.resetRoom('${rId}')" class="py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200">↺ Reset</button>
+                <button onclick="window.appActions.toggleLock('${rId}', ${!room.locked})" class="py-2 rounded-xl text-xs font-bold ${room.locked ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${room.locked ? '🔓 Unlock' : '🔒 Lock'}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="min-h-screen bg-slate-100 flex flex-col">
+          <header class="bg-gradient-to-r from-purple-800 via-indigo-800 to-teal-800 text-white shadow-lg sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div>
+                <h1 class="font-extrabold text-xl">🛡️ Live Teacher Monitoring Dashboard</h1>
+                <p class="text-xs text-indigo-200">Teamwork – Build Your Food Chain • Real-time updates active</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="bg-white/10 px-3 py-2 rounded-xl text-xs font-bold">🟢 ${totalOnline} Online | 🏆 ${completedCount}/3 Submitted</span>
+                <button onclick="window.appActions.lockAll(${!allLocked})" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white ${allLocked ? 'bg-emerald-500' : 'bg-rose-500'}">${allLocked ? '🔓 Unlock All' : '🔒 Lock All'}</button>
+                <button onclick="window.appActions.resetAll()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white">↺ Reset All</button>
+                <button onclick="window.appActions.leaveToLanding()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/40 hover:bg-slate-900/60 text-white">Exit</button>
+              </div>
+            </div>
+          </header>
+          <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            ${panels}
+          </main>
+        </div>
+      `;
+    }
+
+    function renderRoomWorkspace() {
+      const rId = state.activeRoomId;
+      const cfg = ROOM_CONFIGS[rId];
+      const room = state.rooms[rId];
+      const isTeacher = state.view === 'teacher-room';
+      const placements = room.placements || {};
+      const placedSet = new Set(Object.values(placements));
+      const trayOrgs = cfg.organisms.filter((id) => !placedSet.has(id));
+      const filledCount = Object.keys(placements).length;
+      const pct = Math.round((filledCount / cfg.boxes.length) * 100);
+      const students = state.students[rId] || [];
+      const onlineStudents = students.filter((s) => s.online);
+      const logs = state.logs[rId] || [];
+
+      const boardHtml = cfg.type === 'chain'
+        ? `
+          <div class="flex flex-col md:flex-row items-center justify-center gap-3 md:gap-2 py-4">
+            ${cfg.boxes.map((box, idx) => {
+              const orgId = placements[box.id];
+              const ok = room.submitted && orgId === cfg.answers[box.id];
+              const bad = room.submitted && orgId !== cfg.answers[box.id];
+              const selected = state.selectedFromBox === box.id;
+              return `
+                <div
+                  ondragover="window.appActions.dragOver(event)"
+                  ondrop="window.appActions.dropOnBox(event, '${rId}', '${box.id}')"
+                  onclick="window.appActions.clickBox('${rId}', '${box.id}', ${orgId ? `'${orgId}'` : 'null'})"
+                  class="relative w-full md:flex-1 min-h-[140px] rounded-2xl border-2 p-2.5 flex flex-col items-center justify-center transition ${ok ? 'bg-emerald-50 border-emerald-500' : bad ? 'bg-rose-50 border-rose-500' : selected ? 'bg-amber-50 border-amber-500 ring-4 ring-amber-200' : orgId ? 'bg-slate-50 border-indigo-300' : 'bg-slate-50 border-dashed border-slate-300 hover:border-emerald-400'}">
+                  <span class="absolute top-1.5 left-2 text-[10px] font-bold uppercase text-slate-400">${box.label}</span>
+                  ${orgId && (!room.locked || isTeacher) ? `<button onclick="event.stopPropagation(); window.appActions.removeFromBox('${rId}', '${box.id}')" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white text-slate-500 hover:text-rose-600 text-xs font-bold shadow border">✕</button>` : ''}
+                  ${orgId ? renderOrganismCard(orgId, { draggable: !room.locked || isTeacher, fromBox: box.id }) : `<p class="text-xs font-bold text-slate-400">Drop Here</p><p class="text-[10px] text-slate-400">${box.hint}</p>`}
+                </div>
+                ${idx < cfg.boxes.length - 1 ? '<div class="text-emerald-600 text-2xl font-black rotate-90 md:rotate-0">→</div>' : ''}
+              `;
+            }).join('')}
+          </div>
+        `
+        : `
+          <div class="w-full overflow-x-auto pb-2">
+            <div class="relative min-w-[680px] h-[440px] bg-gradient-to-br from-emerald-50/40 via-white to-purple-50/40 rounded-2xl border border-slate-200">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
+                <defs><marker id="arr-web" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><polygon points="0 0, 6 3, 0 6" fill="#059669" /></marker></defs>
+                ${cfg.edges.map((e) => {
+                  const f = cfg.boxes.find((b) => b.id === e.from);
+                  const t = cfg.boxes.find((b) => b.id === e.to);
+                  return `<line x1="${f.x + 6}" y1="${f.y}" x2="${t.x - 6}" y2="${t.y}" stroke="#10b981" stroke-width="0.7" stroke-dasharray="1.5 1" marker-end="url(#arr-web)" opacity="0.85" />`;
+                }).join('')}
+              </svg>
+              ${cfg.boxes.map((box) => {
+                const orgId = placements[box.id];
+                const ok = room.submitted && orgId === cfg.answers[box.id];
+                const bad = room.submitted && orgId !== cfg.answers[box.id];
+                const selected = state.selectedFromBox === box.id;
+                return `
+                  <div style="left:${box.x}%;top:${box.y}%;transform:translate(-50%,-50%);"
+                    ondragover="window.appActions.dragOver(event)"
+                    ondrop="window.appActions.dropOnBox(event, '${rId}', '${box.id}')"
+                    onclick="window.appActions.clickBox('${rId}', '${box.id}', ${orgId ? `'${orgId}'` : 'null'})"
+                    class="absolute w-[112px] h-[98px] rounded-2xl border-2 p-1.5 flex flex-col items-center justify-center shadow-sm ${ok ? 'bg-emerald-50 border-emerald-500' : bad ? 'bg-rose-50 border-rose-500' : selected ? 'bg-amber-50 border-amber-500 ring-4 ring-amber-200 z-20' : orgId ? 'bg-white border-purple-300 z-10' : 'bg-white/90 border-dashed border-slate-300 z-10'}">
+                    <span class="text-[9px] font-bold uppercase text-slate-400 mb-0.5">${box.label}</span>
+                    ${orgId && (!room.locked || isTeacher) ? `<button onclick="event.stopPropagation(); window.appActions.removeFromBox('${rId}', '${box.id}')" class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-white text-slate-500 hover:text-rose-600 text-[10px] font-bold shadow border">✕</button>` : ''}
+                    ${orgId ? renderOrganismCard(orgId, { size: 'sm', draggable: !room.locked || isTeacher, fromBox: box.id }) : `<span class="text-[10px] font-semibold text-slate-400 text-center">${box.hint}</span>`}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+      return `
+        <div class="min-h-screen bg-gradient-to-br from-emerald-50 via-sky-50 to-purple-50 flex flex-col">
+          <header class="bg-gradient-to-r ${cfg.gradient} text-white shadow-md sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="font-extrabold text-base sm:text-lg">${cfg.shortTitle}: ${cfg.title} <span class="font-mono text-xs bg-black/25 px-2 py-0.5 rounded ml-1">${cfg.code}</span></h1>
+                <p class="text-xs opacity-90">${cfg.subtitle}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                ${isTeacher
+                  ? `<button onclick="window.appActions.toggleLock('${rId}', ${!room.locked})" class="px-3 py-1.5 rounded-xl text-xs font-bold ${room.locked ? 'bg-emerald-400 text-emerald-950' : 'bg-rose-500 text-white'}">${room.locked ? '🔓 Unlock' : '🔒 Lock'}</button>
+                     <button onclick="window.appActions.backToDashboard()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/20 hover:bg-white/30">Back to Dashboard</button>`
+                  : `<span class="text-xs font-bold bg-white/20 px-3 py-1.5 rounded-full">👤 ${escapeHtml(state.studentName)}</span>
+                     <button onclick="window.appActions.leaveToLanding()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-black/20 hover:bg-black/35">Leave</button>`}
+              </div>
+            </div>
+          </header>
+
+          ${room.locked ? `<div class="bg-rose-600 text-white px-4 py-2 text-center text-sm font-bold">🔒 Room Locked by Teacher — Editing is disabled.</div>` : ''}
+          ${room.teacherMessage ? `<div class="bg-purple-600 text-white px-4 py-2 text-center text-sm font-bold">🛡️ Teacher Feedback: "${escapeHtml(room.teacherMessage)}"</div>` : ''}
+
+          <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-4 gap-5">
+            <div class="lg:col-span-3 flex flex-col gap-4">
+              <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="text-xs sm:text-sm font-semibold text-indigo-800">🟢 ${logs.length ? `${escapeHtml(logs[0].studentName)} ${escapeHtml(logs[0].message)}` : 'Ready to collaborate!'}</div>
+                <div class="flex items-center gap-2">
+                  <div class="w-28 h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r ${cfg.gradient}" style="width:${pct}%"></div></div>
+                  <span class="text-xs font-extrabold">${filledCount}/${cfg.boxes.length} (${pct}%)</span>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <h2 class="font-extrabold text-sm">Organism Cards (Drag or Tap to Select)</h2>
+                  <span class="text-[11px] font-semibold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full">
+                    ${state.selectedOrgId ? `Selected: ${ORGANISMS[state.selectedOrgId].name} — tap a box!` : 'Drag card into a box or tap card then tap box'}
+                  </span>
+                </div>
+                ${trayOrgs.length === 0
+                  ? '<div class="py-4 text-center text-sm font-bold text-emerald-700 bg-emerald-50 rounded-2xl border border-dashed border-emerald-300">✅ All organisms placed! Click "Submit Answer".</div>'
+                  : `<div class="flex flex-wrap gap-3">${trayOrgs.map((id) => renderOrganismCard(id, { draggable: !room.locked || isTeacher, selected: state.selectedOrgId === id && !state.selectedFromBox, onClickJs: `window.appActions.selectTrayOrg('${id}')` })).join('')}</div>`}
+              </div>
+
+              <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-4 sm:p-6">
+                ${boardHtml}
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                  <button onclick="window.appActions.resetRoom('${rId}')" ${room.locked && !isTeacher ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-50">↺ Reset Board</button>
+                  <button onclick="window.appActions.submitAnswer('${rId}')" ${room.locked && !isTeacher ? 'disabled' : ''} class="px-6 py-3 rounded-xl text-sm font-extrabold text-white shadow-lg bg-gradient-to-r ${cfg.gradient} disabled:opacity-50">✅ Submit Answer</button>
+                </div>
+              </div>
+
+              ${room.submitted ? `
+                <div class="bg-white rounded-3xl shadow-md border-2 border-indigo-200 p-5">
+                  <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-black text-lg ${room.score === room.total ? 'bg-emerald-500' : 'bg-indigo-600'}">${room.score}/${room.total}</div>
+                    <div>
+                      <h3 class="font-extrabold text-lg">${room.score === room.total ? '🎉 Excellent Teamwork! All Correct!' : 'Auto-Grading Feedback'}</h3>
+                      <p class="text-xs text-slate-500">Review each box below to understand the energy flow.</p>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    ${(room.feedback || []).map((f) => `
+                      <div class="p-3 rounded-xl border text-xs font-medium ${f.correct ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}">
+                        ${f.correct ? '✅' : '❌'} ${escapeHtml(f.message)}
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <aside class="flex flex-col gap-4">
+              <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-4">
+                <h3 class="font-extrabold text-sm mb-3">👥 Online Members (${onlineStudents.length})</h3>
+                ${onlineStudents.length === 0 ? '<p class="text-xs text-slate-400 italic">No students online.</p>' : `<div class="space-y-2">${onlineStudents.map((s) => `<div class="bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2 text-xs font-bold text-emerald-900">🟢 ${escapeHtml(s.name)}${s.currentAction ? `<p class="text-[11px] font-normal italic text-emerald-700">${escapeHtml(s.currentAction)}</p>` : ''}</div>`).join('')}</div>`}
+              </div>
+              <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-4 flex-1">
+                <h3 class="font-extrabold text-sm mb-3">⚡ Live Activity Feed</h3>
+                <div class="space-y-2 max-h-[360px] overflow-y-auto">
+                  ${logs.length === 0 ? '<p class="text-xs text-slate-400 italic">No activity yet.</p>' : logs.map((l) => `<div class="text-xs bg-slate-50 border border-slate-100 rounded-xl px-3 py-2"><strong class="text-indigo-700">${escapeHtml(l.studentName)}</strong> ${escapeHtml(l.message)}</div>`).join('')}
+                </div>
+              </div>
+            </aside>
+          </main>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('app');
+      if (state.view === 'landing') root.innerHTML = renderLanding();
+      else if (state.view === 'teacher') root.innerHTML = renderTeacherDashboard();
+      else root.innerHTML = renderRoomWorkspace();
+    }
+
+    // Boot application
+    initData();
+    render();
+  </script>
+</body>
+</html>
